@@ -9,14 +9,14 @@ All commands run from the repository root. Requirements are the repository's (`p
 # a small generated snapshot, on a CPU, in seconds
 python -m neugk.gyrosplat fit --dataset synthetic --config configs/gyrosplat/recipe/synthetic.yaml --device cpu
 
-# one GKW snapshot at 302x, one GPU, a few minutes
+# one GKW snapshot at 302x, one GPU, a few minutes; the snapshot is downloaded from the dataset (90 MB)
 python -m neugk.gyrosplat fit --dataset gkw --config configs/gyrosplat/recipe/gkw_302x.yaml \
-    data.root=/path/to/snapshots data.trajectory=iteration_13 data.timestep=100 --out results/gyrosplat.json
+    data.trajectory=iteration_13 data.timestep=100 --out results/gyrosplat.json
 
 # a baseline at the same budget, scored by the same functions
 python -m neugk.gyrosplat baseline --dataset gkw --method fourier_gn --budget 73728 \
     --config configs/gyrosplat/recipe/gkw_302x.yaml \
-    data.root=/path/to/snapshots data.trajectory=iteration_13 data.timestep=100 --out results/fourier_gn.json
+    data.trajectory=iteration_13 data.timestep=100 --out results/fourier_gn.json
 
 # medians over result files
 python -m neugk.gyrosplat table results/*.json
@@ -33,7 +33,7 @@ A snapshot is written as a sum of separable Gaussian splats with complex amplitu
 Stored are 17 numbers per base splat, 14 per shared envelope plus 3 per Gabor splat, and 4 normalization values: 73,732 numbers at 302x and 156,673 at 142x. `recipe.py` holds the whole pipeline in one file; the stages it calls are in `model/`.
 
 ## Results and notebooks
-The stored rows are enough to rebuild every table and figure of the paper; the notebooks in `notebooks/gyrosplat/` need no GPU and no data beyond this repository.
+The stored rows are enough to rebuild every table and figure of the paper; the notebooks in `notebooks/gyrosplat/` need no GPU, and only `06_dataset.ipynb` needs data beyond this repository.
 
 | notebook | content |
 |---|---|
@@ -43,6 +43,7 @@ The stored rows are enough to rebuild every table and figure of the paper; the n
 | `03_diagnostics_outside_the_objective.ipynb` | heat-flux views, flux fitted on half of the modes, solver restarts |
 | `04_frozen_decoders.ipynb` | AE, VAE and VQ-VAE latents refined through frozen decoders |
 | `05_settings_stability_cost.ipynb` | recipe settings, damping, time and memory |
+| `06_dataset.ipynb` | the dataset on Hugging Face: download a snapshot and stored codes, decode, score, plot |
 
 `results/rows/` and `results/experiments/` hold the rows; their READMEs describe the fields and say which rows come from this code and which from the PINC code and models (the neural fields and the autoencoders).
 
@@ -53,6 +54,14 @@ scripts/gyrosplat/reproduce_ablation.sh <data_root> <results_dir>     # the abla
 scripts/gyrosplat/reproduce_experiments.sh <data_root> <results_dir>  # seeds, equal-byte codes, sweeps
 ```
 The scripts write one JSON per method, budget and snapshot and skip finished files; `CELLS` restricts the snapshots. One snapshot takes about twenty minutes for all methods on one GPU. Fits run in float32 with seeded placement, so a re-run reproduces the medians to the printed digits. Nine snapshots exist in two preprocessed versions; the rows use the second one (listed in the header of `reproduce_gkw.sh`).
+
+## Data
+The 39 evaluation snapshots and the stored code of every method at every budget are on Hugging Face: [gyrosplat-dataset-gkw](https://huggingface.co/datasets/CakeMixCore/gyrosplat-dataset-gkw). With `--dataset gkw` the commands above download the snapshot they need (`data.root=hf`, the default); `data.root=<folder>` reads a local copy of the dataset or any folder of snapshots in that layout. The stored codes can be decoded and scored against their stored rows:
+```bash
+python -m neugk.gyrosplat dataset --method gyrosplat --group comparison --budget 302x --seed 0 --snapshot iteration_13_t100
+python -m neugk.gyrosplat dataset --group comparison --list   # what a selection would download
+```
+`notebooks/gyrosplat/06_dataset.ipynb` walks through loading, decoding, scoring and plotting. For the reproduction scripts, `<data_root>` is the `snapshots/` folder of a local copy (`hf download CakeMixCore/gyrosplat-dataset-gkw --repo-type dataset --include "snapshots/*" --local-dir <folder>`, 3.6 GB).
 
 ## Scores
 - **PSNR**: the reference's largest modulus squared over the mean squared error, for the distribution and for the potential.
@@ -75,6 +84,7 @@ The scripts write one JSON per method, budget and snapshot and skip finished fil
 ├── 📁 eval                           # the experiments
 │   ├── 📄 metrics.py, diagnostics.py # scores, flux views
 │   ├── 📄 ablation.py                # the ablation rows
+│   ├── 📄 hf_dataset.py              # re-evaluate the stored codes of the dataset
 │   └── 📁 paper                      # rows, tables and figures
 └── 📁 results                        # stored per-snapshot rows
 

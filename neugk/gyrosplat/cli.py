@@ -5,9 +5,12 @@
                        [--budget N] --out row.json
     python -m neugk.gyrosplat ablate   --dataset ... --control <name> [--config recipe.yaml] [key=value ...] --out row.json
     python -m neugk.gyrosplat table    results/*.json
+    python -m neugk.gyrosplat dataset  [--method ...] [--group ...] [--list]    (see eval/hf_dataset.py)
 
 Dataset-specific arguments (paths, run names, time steps) come from `--data` (a YAML under
-`configs/gyrosplat/dataset/`) and from `data.key=value` overrides, which win.  The supervised and
+`configs/gyrosplat/dataset/`) and from `data.key=value` overrides, which win.  For `gkw`,
+`data.root` is a folder of snapshots or `hf` (the default), which downloads the snapshot from
+the dataset on Hugging Face.  The supervised and
 evaluated flux band is the recipe's `band` unless `data.band_lo` / `data.band_hi` say
 otherwise.
 """
@@ -63,9 +66,9 @@ def build(
         from neugk.gyrosplat.datasets.gkw import load_gkw_snapshot
 
         snap = load_gkw_snapshot(
-            dcfg.root,
-            dcfg.trajectory,
-            int(dcfg.timestep),
+            dcfg.get("root", "hf"),  # "hf": one snapshot of the dataset on Hugging Face
+            dcfg.get("trajectory", "iteration_13"),
+            int(dcfg.get("timestep", 100)),
             device=device,
             raw_root=dcfg.get("raw_root", None),
         )
@@ -89,6 +92,11 @@ def _common(sub, name: str, help: str):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["dataset"]:  # re-evaluate stored codes of the dataset
+        from neugk.gyrosplat.eval.hf_dataset import main as dataset_main
+
+        return dataset_main(argv[1:])
     p = argparse.ArgumentParser(
         prog="python -m neugk.gyrosplat",
         description=__doc__,

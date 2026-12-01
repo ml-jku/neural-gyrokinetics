@@ -23,7 +23,7 @@ snapshot_download("gerkone/cbc-gyroswin-256traj", repo_type="dataset",
                   allow_patterns=["id/*", "ood/*"], local_dir="data/preprocessed_kvikio")
 ```
 
-For GyroSplat the per-snapshot result rows behind its tables are in [`neugk/gyrosplat/results`](neugk/gyrosplat/results). Checkpoints might be added later.
+The GyroSplat evaluation snapshots and the stored codes of every method are at [gyrosplat-dataset-gkw](https://huggingface.co/datasets/CakeMixCore/gyrosplat-dataset-gkw). The per-snapshot result rows behind its tables are in [`neugk/gyrosplat/results`](neugk/gyrosplat/results).
 
 ## Reproducing GyroSwin
 With the evaluation sets downloaded as above, from the repository root:
@@ -35,7 +35,7 @@ This rolls out the hub checkpoint (`--ckpt`, small / medium / large) on the 6 in
 ## Reproducing GyroSplat
 The notebooks in `notebooks/gyrosplat` rebuild every table and figure from prior calculated results. To fit a single snapshot run something like:
 ```
-python -m neugk.gyrosplat fit --dataset gkw --config configs/gyrosplat/recipe/gkw_302x.yaml data.root=<snapshots> data.trajectory=iteration_13 data.timestep=100
+python -m neugk.gyrosplat fit --dataset gkw --config configs/gyrosplat/recipe/gkw_302x.yaml data.trajectory=iteration_13 data.timestep=100
 ```
 `scripts/gyrosplat/reproduce_gkw.sh <snapshots> <results_dir>` runs GyroSplat and the baselines on the 39 evaluation snapshots at both file sizes. See the [GyroSplat README](neugk/gyrosplat/README.md).
 
