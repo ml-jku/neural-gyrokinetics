@@ -1,6 +1,6 @@
 # <img src="../../pages/imgs/gyrosplat_icon.png" alt="GyroSplat Icon" height="28px"> GyroSplat
 
-Compression of 5D gyrokinetic snapshots with Gaussian and Gabor splats. The potential and the heat flux are computed directly from the stored splats, and the fit matches both to the simulation. On the adiabatic GKW set one snapshot goes from 89 MB to 295 KB (302x) with a heat-flux error below 1e-6. [paper](https://openreview.net/forum?id=xZMuTU83eC)
+Compression of 5D gyrokinetic snapshots with Gaussian and Gabor splats. The potential and the heat flux are computed directly from the stored splats, and the fit matches both to the simulation. On the adiabatic GKW set one snapshot goes from 89 MB to 295 KB (302x) with a heat-flux error below 1e-6. [paper](https://openreview.net/forum?id=xZMuTU83eC) | [arXiv](https://arxiv.org/abs/2612.01444)
 
 All commands run from the repository root. Requirements are the repository's (`pip install -r requirements.txt`); the wavelet, ZFP and SZ3 baselines also need `pywavelets`, `zfpy` and `pysz`.
 
